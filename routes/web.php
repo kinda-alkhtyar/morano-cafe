@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\PublicLocale;
 
 Route::middleware(PublicLocale::class)->group(function () {
+Route::get('/demo', [\App\Http\Controllers\DemoController::class, 'show'])->name('demo.login');
+Route::post('/demo', [\App\Http\Controllers\DemoController::class, 'unlock'])->name('demo.unlock');
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/speisekarte', [PageController::class, 'menu'])->name('menu');

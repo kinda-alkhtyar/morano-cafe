@@ -40,3 +40,11 @@ The compiled Vite manifest and hashed CSS/JS files under `public/build/` are com
 After a deployment, run `php artisan migrate --force` in the Railway service and verify with `php artisan migrate:status`. The new demo-data migration imports the existing catalog only when the product table is empty; it fills blank business fields and adds the published offers only when no offers exist. Existing catalog and owner edits remain intact. Review partial catalogs manually instead of rerunning the full `DatabaseSeeder` in production. The menu import does not confirm restaurant prices.
 
 Check `/build/manifest.json`, its two referenced `/build/assets/` URLs, `/images/logo/logo.png`, and `/speisekarte` on the public domain after deployment. A new Git commit can trigger Railway redeployment; confirm the deployment completed before checking the site.
+# Demo password protection
+
+In the existing Railway web service, set `DEMO_PASSWORD` to a strong, unique password and `DEMO_PROTECTION_ENABLED=true`, then redeploy. Keep the password in Railway variables only; never commit it. Set `DEMO_PROTECTION_ENABLED=false` to disable the gate. If configuration is cached, rebuild the cache after changing either variable.
+
+Protection defaults to enabled and denies entry when the password is missing. German and Persian entry pages are available at `/demo`. Successful login regenerates the session; changing the password revokes existing demo access. Login attempts are limited to five per IP per minute using the configured cache store. Multiple replicas must share a cache store for a shared limit. Existing admin authentication remains required after demo login.
+
+All Laravel web pages (including the admin panel and sitemap) are gated. `/up` remains available for health checks. Static assets and public storage files are served directly by the web server and are not protected by Laravel middleware.
+
